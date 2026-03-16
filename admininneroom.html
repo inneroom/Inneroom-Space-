@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم | إدارة المنصة الشاملة</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    
+    <style>
+        body { 
+            font-family: 'Cairo', sans-serif; 
+            background-color: #F8FAFB;
+            color: #1A3C34;
+        }
+        .sidebar-active {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-right: 4px solid #4ADE80;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(26, 60, 52, 0.05);
+        }
+        .input-field {
+            background-color: #F9FAFB;
+        }
+        .input-field:focus {
+            border-color: #1A3C34;
+            background-color: #FFFFFF;
+            box-shadow: 0 0 0 4px rgba(26, 60, 52, 0.1);
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        
+        /* إخفاء السكرول بار */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #1A3C34; border-radius: 10px; }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- شاشة حماية لوحة التحكم (تسجيل دخول المدير) -->
+    <div id="authOverlay" class="fixed inset-0 bg-[#F3F5F4] z-[100] overflow-y-auto">
+        <div class="min-h-screen flex items-center justify-center p-4 md:p-8">
+            <div class="w-full max-w-5xl bg-white rounded-3xl md:rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col-reverse md:flex-row md:min-h-[600px] animate-fade-in">
+                
+                <!-- القسم الأيمن: فورم الدخول -->
+                <div class="w-full md:w-1/2 p-6 md:p-12 flex flex-col justify-center text-right">
+                    <div class="mb-6 md:mb-8 border-b border-gray-100 pb-4 md:pb-6">
+                        <h2 class="text-2xl md:text-3xl font-bold text-[#1A3C34] mb-2">تسجيل دخول الإدارة</h2>
+                        <p class="text-gray-500 text-sm font-semibold">هذه اللوحة مخصصة لمالك المنصة فقط.</p>
+                    </div>
+
+                    <form id="adminLoginForm" class="space-y-4 md:space-y-5">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-2">البريد الإلكتروني الخاص بالمدير</label>
+                            <div class="relative">
+                                <i class="fas fa-envelope absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                <input type="email" id="adminEmail" required class="input-field pr-12 w-full px-4 py-3 rounded-xl border border-gray-200 outline-none transition" placeholder="admin@inneroom.com" dir="ltr">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-2">كلمة المرور</label>
+                            <div class="relative">
+                                <i class="fas fa-lock absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                <input type="password" id="adminPassword" required class="input-field pr-12 w-full px-4 py-3 rounded-xl border border-gray-200 outline-none transition" placeholder="••••••••" dir="ltr">
+                            </div>
+                        </div>
+                        <button type="submit" id="loginBtn" class="w-full bg-[#1A3C34] text-white py-4 rounded-xl font-bold text-lg hover:bg-[#142E28] transition-all shadow-lg hover:shadow-xl mt-4 flex items-center justify-center gap-2">
+                            <span>دخول آمن</span>
+                            <i class="fas fa-shield-alt"></i>
+                        </button>
+                    </form>
+                    <div id="loginError" class="mt-4 text-red-500 text-sm font-bold hidden text-center bg-red-50 py-3 rounded-xl">البيانات غير صحيحة، أو ليس لديك صلاحية.</div>
+                </div>
+
+                <!-- القسم الأيسر: الهوية البصرية -->
+                <div class="flex w-full md:w-1/2 bg-gradient-to-br from-[#1A3C34] to-[#2C5F52] p-8 md:p-12 text-white flex-col justify-between relative overflow-hidden text-right">
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+                    <div class="absolute bottom-0 left-0 w-80 h-80 bg-[#4ADE80]/10 rounded-full blur-3xl translate-y-1/3 -translate-x-1/3"></div>
+
+                    <div class="relative z-10 mb-4 md:mb-0">
+                        <div class="w-12 h-12 md:w-16 md:h-16 bg-white/10 rounded-2xl flex items-center justify-center backdrop-blur-md border border-white/20 mb-4 md:mb-6 shadow-xl">
+                            <i class="fas fa-crown text-2xl md:text-3xl"></i>
+                        </div>
+                        <h2 class="text-2xl md:text-4xl font-extrabold mb-3 md:mb-4 leading-tight">مركز تحكم<br><span class="text-[#4ADE80]">منصة الثانوية</span></h2>
+                        <p class="text-white/80 text-sm md:text-base font-semibold leading-relaxed max-w-sm">
+                            قم بإدارة المحتوى، المنصات، قنوات اليوتيوب، وأدوات الطلاب بكل سهولة واحترافية.
+                        </p>
+                    </div>
+
+                    <div class="relative z-10 bg-white/10 backdrop-blur-md p-4 md:p-6 rounded-2xl border border-white/20 mt-4 md:mt-0">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 md:w-12 md:h-12 bg-[#4ADE80] text-[#1A3C34] rounded-full flex items-center justify-center text-lg md:text-xl flex-shrink-0">
+                                <i class="fas fa-user-shield"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-sm md:text-lg">نظام محمي بالكامل</h4>
+                                <p class="text-[10px] md:text-xs text-white/70 mt-1">يتم تشفير كافة البيانات لضمان الأمان والخصوصية.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- واجهة لوحة التحكم الفعلية -->
+    <div id="dashboardUI" class="hidden flex min-h-screen relative">
+        
+        <!-- خلفية سوداء تظهر في الموبايل عند فتح القائمة -->
+        <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden backdrop-blur-sm transition-opacity"></div>
+
+        <!-- القائمة الجانبية -->
+        <aside id="adminSidebar" class="w-72 bg-[#1A3C34] text-white flex-shrink-0 flex flex-col fixed inset-y-0 right-0 transform translate-x-full lg:translate-x-0 lg:relative z-50 transition-transform duration-300 ease-in-out h-screen shadow-2xl lg:shadow-none">
+            <div class="p-6 md:p-8 border-b border-white/10 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-[#1A3C34]">
+                        <i class="fas fa-crown text-xl"></i>
+                    </div>
+                    <div class="overflow-hidden">
+                        <h1 id="adminNameDisplay" class="font-bold leading-tight truncate max-w-[160px]">لوحة التحكم</h1>
+                        <span class="text-[10px] text-[#4ADE80] font-bold">Owner</span>
+                    </div>
+                </div>
+                <button id="closeSidebarBtn" class="lg:hidden text-white/50 hover:text-white text-2xl transition">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <nav class="flex-grow p-4 space-y-2 mt-4 overflow-y-auto">
+                <div class="text-[10px] text-gray-400 font-bold mb-2 px-4 uppercase tracking-wider">أقسام الإدارة</div>
+                
+                <a href="#" onclick="app.switchTab('materials', this)" class="nav-btn sidebar-active flex items-center gap-4 px-4 py-3 rounded-xl transition font-bold">
+                    <i class="fas fa-book w-5"></i> إدارة المذكرات والملفات
+                </a>
+                <a href="#" onclick="app.switchTab('platforms', this)" class="nav-btn flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 transition font-bold opacity-70 hover:opacity-100">
+                    <i class="fas fa-laptop-code w-5"></i> المنصات وقنوات اليوتيوب
+                </a>
+                <a href="#" onclick="app.switchTab('tools', this)" class="nav-btn flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 transition font-bold opacity-70 hover:opacity-100">
+                    <i class="fas fa-heart w-5"></i> أدوات وتحفيز الطلاب
+                </a>
+
+                <div class="my-6 border-b border-white/10"></div>
+                
+                <a href="index.html" target="_blank" class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 transition font-bold opacity-70 hover:opacity-100 text-[#4ADE80]">
+                    <i class="fas fa-external-link-alt w-5"></i> معاينة المنصة
+                </a>
+            </nav>
+
+            <div class="p-6 border-t border-white/10">
+                <button id="logoutBtn" class="w-full bg-red-500/10 hover:bg-red-500 text-red-400 hover:text-white py-3 rounded-xl font-bold transition flex items-center justify-center gap-2">
+                    <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+                </button>
+            </div>
+        </aside>
+
+        <!-- المحتوى الرئيسي للمدير -->
+        <main class="flex-grow flex flex-col max-h-screen overflow-y-auto w-full overflow-x-hidden relative">
+            
+            <header class="bg-white border-b px-4 md:px-8 py-4 sticky top-0 z-10 flex justify-between items-center shadow-sm">
+                <div class="flex items-center gap-4">
+                    <button id="mobileMenuBtn" class="lg:hidden text-[#1A3C34] text-2xl hover:bg-gray-50 w-10 h-10 rounded-lg flex items-center justify-center transition">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h2 id="pageTitle" class="text-lg md:text-xl font-extrabold text-[#1A3C34]">إدارة المذكرات والملفات</h2>
+                </div>
+            </header>
+
+            <div class="p-4 md:p-8">
+                
+                <!-- إحصائيات سريعة متغيرة -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4 border-r-4 border-r-[#1A3C34]">
+                        <div class="w-12 h-12 bg-green-50 text-[#1A3C34] rounded-xl flex items-center justify-center text-xl"><i id="statsIcon" class="fas fa-database"></i></div>
+                        <div>
+                            <p id="statsLabel" class="text-xs text-gray-400 font-bold">إجمالي العناصر المضافة</p>
+                            <h3 id="statsTotalCount" class="text-2xl font-bold text-[#111816]">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+                    
+                    <!-- منطقة النماذج (تتغير بناءً على التبويب) -->
+                    <section class="xl:col-span-4">
+                        <div class="glass-card p-6 md:p-8 rounded-[2rem] shadow-sm sticky top-24">
+                            <h3 id="formTitle" class="text-xl font-bold mb-6 flex items-center gap-2">
+                                <i class="fas fa-plus-circle text-[#1A3C34]"></i> إضافة محتوى جديد
+                            </h3>
+
+                            <!-- فورم 1: المذكرات والملفات -->
+                            <form id="form-materials" class="space-y-4 admin-form block">
+                                <div>
+                                    <label class="block text-sm font-bold mb-2">اسم الملف / المذكرة</label>
+                                    <input type="text" id="mTitle" required class="input-field w-full px-4 py-3 rounded-xl border border-gray-200 outline-none" placeholder="مثال: امتحان الباب الأول">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold mb-2">المادة الدراسية</label>
+                                    <select id="mSubject" required class="input-field w-full px-4 py-3 rounded-xl border border-gray-200 outline-none">
+                                        <option value="arabic">اللغة العربية</option>
+                                        <option value="physics">الفيزياء</option>
+                                        <option value="chemistry">الكيمياء</option>
+                                        <option value="biology">الأحياء</option>
+                                        <option value="pure_math">الرياضيات البحتة</option>
+                                        <option value="app_math">الرياضيات التطبيقية</option>
+                                        <option value="history">التاريخ</option>
+                                        <option value="geography">الجغرافيا</option>
+                                        <option value="english">اللغة الإنجليزية</option>
+                                        <option value="french">اللغة الفرنسية</option>
+                                        <option value="german">اللغة الألمانية</option>
+                                        <option value="geology">الجيولوجيا</option>
+                                        <option value="phil_logic">الفلسفة والمنطق</option>
+                                        <option value="psych_soc">علم النفس والاجتماع</option>
+                                        <option value="religion">التربية الدينية</option>
+                                        <option value="national">التربية الوطنية</option>
+                                        <option value="stat">الإحصاء</option>
+                                        <option value="econ">الاقتصاد</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold mb-2">نوع المحتوى</label>
+                                    <select id="mType" required class="input-field w-full px-4 py-3 rounded-xl border border-gray-200 outline-none">
+                                        <option value="مذكرة">مذكرة شرح / ملخص</option>
+                                        <option value="امتحان">امتحان / تدريب</option>
+                                        <option value="كتاب">كتاب خارجي</option>
+                                        <option value="نموذج">نموذج وزارة</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold mb-2">رفع الملف (PDF أو صورة)</label>
+                                    <input type="file" id="mFile" accept="application/pdf,image/*" required class="hidden">
+                                    <label for="mFile" class="w-full border-2 border-dashed border-gray-300 rounded-xl p-4 flex flex-col items-center justify-center cursor-pointer hover:border-[#1A3C34] hover:bg-green-50 transition-all text-center">
+                                        <i class="fas fa-file-upload text-2xl text-gray-400 mb-1"></i>
+                                        <span id="mFileNameDisplay" class="text-xs font-bold text-gray-500">اختر الملف</span>
+                                    </label>
+                                </div>
+                                <button type="submit" class="w-full bg-[#1A3C34] text-white py-3 rounded-xl font-bold shadow-md hover:bg-[#142E28] transition-all flex justify-center items-center gap-2">
+                                    <span>إضافة الملف</span> <i class="fas fa-upload"></i>
+                                </button>
+                            </form>
+
+                            <!-- فورم 2: المنصات والقنوات -->
+                            <form id="form-platforms" class="space-y-4 admin-form hidden">
+                                <div>
+                                    <label class="block text-sm font-bold mb-2">اسم المنصة أو القناة</label>
+                                    <input type="text" id="pTitle" required class="input-field w-full px-4 py-3 rounded-xl border border-gray-200 outline-none" placeholder="مثال: منصة بسطتهالك">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold mb-2">القسم / التصنيف</label>
+                                    <select id="pCategory" required class="input-field w-full px-4 py-3 rounded-xl border border-gray-200 outline-none">
+                                        <option value="youtube">ترشيحات اليوتيوب</option>
+                                        <option value="top_platforms">أفضل المنصات التعليمية</option>
+                                        <option value="official">المنصات الرسمية للدولة</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold mb-2">تخصص المادة (أو عام)</label>
+                                    <input type="text" id="pSubject" required class="input-field w-full px-4 py-3 rounded-xl border border-gray-200 outline-none" placeholder="مثال: فيزياء أو جميع المواد">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold mb-2">وصف قصير</label>
+                                    <textarea id="pDesc" required rows="2" class="input-field w-full px-4 py-3 rounded-xl border border-gray-200 outline-none resize-none" placeholder="وصف مميزات المنصة..."></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold mb-2">رابط المنصة / القناة (URL)</label>
+                                    <input type="url" id="pLink" required class="input-field w-full px-4 py-3 rounded-xl border border-gray-200 outline-none text-left" placeholder="https://..." dir="ltr">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold mb-2">صورة/لوجو المنصة (اختياري)</label>
+                                    <input type="file" id="pFile" accept="image/*" class="hidden">
+                                    <label for="pFile" class="w-full border-2 border-dashed border-gray-300 rounded-xl p-3 flex flex-col items-center justify-center cursor-pointer hover:border-[#1A3C34] transition-all text-center">
+                                        <i class="fas fa-image text-xl text-gray-400 mb-1"></i>
+                                        <span id="pFileNameDisplay" class="text-xs font-bold text-gray-500">اختر صورة المنصة</span>
+                                    </label>
+                                </div>
+                                <button type="submit" class="w-full bg-[#1A3C34] text-white py-3 rounded-xl font-bold shadow-md hover:bg-[#142E28] transition-all flex justify-center items-center gap-2">
+                                    <span>إضافة المنصة</span> <i class="fas fa-plus"></i>
+                                </button>
+                            </form>
+
+                            <!-- فورم 3: أدوات الطالب -->
+                            <form id="form-tools" class="space-y-4 admin-form hidden">
+                                <div>
+                                    <label class="block text-sm font-bold mb-2">اسم الأداة / الرسالة</label>
+                                    <input type="text" id="tTitle" required class="input-field w-full px-4 py-3 rounded-xl border border-gray-200 outline-none" placeholder="مثال: جدول مذاكرة مكثف">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold mb-2">التصنيف</label>
+                                    <select id="tCategory" required class="input-field w-full px-4 py-3 rounded-xl border border-gray-200 outline-none">
+                                        <option value="schedules">الجداول والخطط</option>
+                                        <option value="time_management">تنظيم الوقت والامتحانات</option>
+                                        <option value="motivation">رسائل تحفيزية</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold mb-2">الوصف / المحتوى</label>
+                                    <textarea id="tDesc" required rows="3" class="input-field w-full px-4 py-3 rounded-xl border border-gray-200 outline-none resize-none" placeholder="اكتب التفاصيل هنا..."></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold mb-2">أيقونة (FontAwesome) (اختياري)</label>
+                                    <input type="text" id="tIcon" class="input-field w-full px-4 py-3 rounded-xl border border-gray-200 outline-none text-left" placeholder="fa-calendar-check" dir="ltr" value="fa-heart">
+                                </div>
+                                <button type="submit" class="w-full bg-[#1A3C34] text-white py-3 rounded-xl font-bold shadow-md hover:bg-[#142E28] transition-all flex justify-center items-center gap-2">
+                                    <span>إضافة الأداة</span> <i class="fas fa-plus"></i>
+                                </button>
+                            </form>
+
+                            <!-- شريط التحميل المشترك -->
+                            <div id="progressCont" class="mt-4 hidden">
+                                <div class="flex justify-between text-xs font-bold mb-1">
+                                    <span>جاري الرفع للسحابة...</span>
+                                    <span id="percentText">0%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
+                                    <div id="progressBar" class="bg-[#4ADE80] h-full w-0 transition-all"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- جدول إدارة المحتوى -->
+                    <section class="xl:col-span-8 w-full min-w-0">
+                        <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 overflow-hidden">
+                            <div class="p-4 md:p-6 border-b flex justify-between items-center bg-gray-50">
+                                <h3 class="font-bold text-base md:text-lg"><i class="fas fa-list-ul text-[#1A3C34] ml-2"></i> العناصر المضافة للقسم</h3>
+                            </div>
+                            
+                            <div class="overflow-x-auto w-full">
+                                <table class="w-full text-right whitespace-nowrap lg:whitespace-normal">
+                                    <thead id="tableHeader" class="text-xs text-gray-400 bg-white border-b">
+                                        <!-- يتغير ديناميكيا -->
+                                    </thead>
+                                    <tbody id="dataTable" class="text-sm">
+                                        <!-- البيانات ستظهر هنا -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- إشعار التنبيهات -->
+    <div id="toast" class="fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-6 py-4 rounded-xl shadow-2xl transition-all translate-y-[200%] z-[200] flex items-center gap-4">
+        <i id="toastIcon" class="fas fa-info-circle text-xl"></i>
+        <span id="toastMsg" class="font-bold text-sm"></span>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, doc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBhm64TexGXq5vTTKIAFI76G55pufebyMY",
+            authDomain: "inneroom.firebaseapp.com",
+            projectId: "inneroom",
+            storageBucket: "inneroom.firebasestorage.app",
+            messagingSenderId: "326108755915",
+            appId: "1:326108755915:web:5d42c213643b36fc18284e"
+        };
+        const appIdString = 'default-app-id';
+
+        const firebaseApp = initializeApp(firebaseConfig);
+        const auth = getAuth(firebaseApp);
+        const db = getFirestore(firebaseApp);
+        const storage = getStorage(firebaseApp);
+
+        // نظام الإشعارات
+        const showToast = (msg, type = 'success') => {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            document.getElementById('toastIcon').className = type === 'success' ? "fas fa-check-circle text-green-400 text-xl" : "fas fa-exclamation-circle text-red-400 text-xl";
+            toast.classList.remove('translate-y-[200%]');
+            setTimeout(() => toast.classList.add('translate-y-[200%]'), 3500);
+        };
+
+        // تسجيل الدخول الخاص بالإدارة
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                document.getElementById('authOverlay').classList.add('hidden');
+                document.getElementById('dashboardUI').classList.remove('hidden');
+                
+                // جلب وعرض اسم المسجل وجعل أول حرف كابيتال
+                let adminName = user.displayName || (user.email ? user.email.split('@')[0] : 'أدمن');
+                adminName = adminName.charAt(0).toUpperCase() + adminName.slice(1);
+                
+                const adminNameEl = document.getElementById('adminNameDisplay');
+                if(adminNameEl) adminNameEl.innerText = `أهلاً، ${adminName}`;
+
+                app.initDashboard();
+            } else {
+                document.getElementById('authOverlay').classList.remove('hidden');
+                document.getElementById('dashboardUI').classList.add('hidden');
+            }
+        });
+
+        document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const err = document.getElementById('loginError');
+            try {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري التحقق...';
+                err.classList.add('hidden');
+                await signInWithEmailAndPassword(auth, document.getElementById('adminEmail').value, document.getElementById('adminPassword').value);
+            } catch (error) {
+                err.classList.remove('hidden');
+                btn.disabled = false;
+                btn.innerHTML = '<span>دخول آمن</span> <i class="fas fa-shield-alt"></i>';
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
+
+        // نظام الموبايل
+        const sidebar = document.getElementById('adminSidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const toggleSidebar = () => {
+            sidebar.classList.toggle('translate-x-full');
+            overlay.classList.toggle('hidden');
+        };
+        document.getElementById('mobileMenuBtn').addEventListener('click', toggleSidebar);
+        document.getElementById('closeSidebarBtn').addEventListener('click', toggleSidebar);
+        overlay.addEventListener('click', toggleSidebar);
+
+
+        // --- النظام الديناميكي لإدارة الأقسام (CMS) --- //
+        window.app = {
+            currentTab: 'materials',
+            unsubscribeDB: null,
+
+            initDashboard: () => {
+                app.switchTab('materials', document.querySelector('.nav-btn'));
+                
+                // إضافة Events لأسماء الملفات
+                document.getElementById('mFile').addEventListener('change', e => {
+                    document.getElementById('mFileNameDisplay').innerText = e.target.files[0]?.name || "اختر الملف";
+                });
+                document.getElementById('pFile').addEventListener('change', e => {
+                    document.getElementById('pFileNameDisplay').innerText = e.target.files[0]?.name || "اختر صورة المنصة";
+                });
+
+                // Events للنماذج الثلاثة
+                document.getElementById('form-materials').addEventListener('submit', e => app.handleUpload(e, 'materials'));
+                document.getElementById('form-platforms').addEventListener('submit', e => app.handleUpload(e, 'platforms'));
+                document.getElementById('form-tools').addEventListener('submit', e => app.handleUpload(e, 'tools'));
+            },
+
+            switchTab: (tabId, btnElement) => {
+                if(window.innerWidth < 1024) toggleSidebar(); // غلق القائمة في الموبايل
+                
+                app.currentTab = tabId;
+                
+                // تغيير الستايل الجانبي
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.classList.remove('sidebar-active', 'opacity-100');
+                    btn.classList.add('opacity-70');
+                });
+                btnElement.classList.add('sidebar-active', 'opacity-100');
+                btnElement.classList.remove('opacity-70');
+
+                // إخفاء كل النماذج وإظهار المطلوب
+                document.querySelectorAll('.admin-form').forEach(f => f.classList.add('hidden'));
+                document.getElementById(`form-${tabId}`).classList.remove('hidden');
+
+                // تحديث العناوين والهيدر للجدول
+                const pageTitle = document.getElementById('pageTitle');
+                const formTitle = document.getElementById('formTitle');
+                const th = document.getElementById('tableHeader');
+                
+                if (tabId === 'materials') {
+                    pageTitle.innerText = "إدارة المذكرات والملفات";
+                    formTitle.innerHTML = `<i class="fas fa-file-pdf text-[#1A3C34]"></i> رفع ملف جديد`;
+                    th.innerHTML = `<tr><th class="p-4">اسم الملف</th><th class="p-4">المادة</th><th class="p-4">النوع</th><th class="p-4 text-center">التاريخ</th><th class="p-4 text-center">إجراءات</th></tr>`;
+                } else if (tabId === 'platforms') {
+                    pageTitle.innerText = "إدارة المنصات وقنوات اليوتيوب";
+                    formTitle.innerHTML = `<i class="fas fa-laptop-code text-[#1A3C34]"></i> إضافة منصة/قناة`;
+                    th.innerHTML = `<tr><th class="p-4">المنصة/القناة</th><th class="p-4">القسم</th><th class="p-4">التخصص</th><th class="p-4 text-center">التاريخ</th><th class="p-4 text-center">إجراءات</th></tr>`;
+                } else if (tabId === 'tools') {
+                    pageTitle.innerText = "إدارة أدوات الطالب والتحفيز";
+                    formTitle.innerHTML = `<i class="fas fa-heart text-[#1A3C34]"></i> إضافة أداة جديدة`;
+                    th.innerHTML = `<tr><th class="p-4">العنوان</th><th class="p-4">التصنيف</th><th class="p-4 text-center">التاريخ</th><th class="p-4 text-center">إجراءات</th></tr>`;
+                }
+
+                app.loadData();
+            },
+
+            loadData: () => {
+                if (app.unsubscribeDB) app.unsubscribeDB(); // إلغاء التنصت القديم
+                
+                const dbCollection = collection(db, 'artifacts', appIdString, 'public', 'data', app.currentTab);
+                
+                app.unsubscribeDB = onSnapshot(dbCollection, (snapshot) => {
+                    const tbody = document.getElementById('dataTable');
+                    document.getElementById('statsTotalCount').innerText = snapshot.size;
+                    
+                    if(snapshot.empty) {
+                        tbody.innerHTML = `<tr><td colspan="5" class="text-center p-8 text-gray-400 font-bold">لا توجد عناصر مضافة في هذا القسم حتى الآن.</td></tr>`;
+                        return;
+                    }
+                    
+                    tbody.innerHTML = '';
+                    snapshot.forEach(docSnap => {
+                        const data = docSnap.data();
+                        const dateStr = data.createdAt?.toDate() ? data.createdAt.toDate().toLocaleDateString('ar-EG') : "الآن";
+                        let rowHTML = `<tr class="border-b hover:bg-gray-50 transition">`;
+                        
+                        // بناء الصف بناءً على القسم
+                        if (app.currentTab === 'materials') {
+                            rowHTML += `
+                                <td class="p-4 font-bold text-[#1A3C34] truncate max-w-[200px]">${data.title}</td>
+                                <td class="p-4 text-xs font-bold bg-gray-100 rounded-lg inline-block mt-2 ml-2 px-2 py-1">${data.subject}</td>
+                                <td class="p-4 text-xs font-bold text-gray-500">${data.type}</td>
+                                <td class="p-4 text-center text-xs font-bold text-gray-400">${dateStr}</td>
+                                <td class="p-4 text-center">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <a href="${data.fileUrl}" target="_blank" class="w-8 h-8 rounded bg-blue-50 text-blue-500 flex items-center justify-center hover:bg-blue-500 hover:text-white transition"><i class="fas fa-eye"></i></a>
+                                        <button onclick="app.deleteItem('${docSnap.id}', '${data.storagePath}')" class="w-8 h-8 rounded bg-red-50 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition"><i class="fas fa-trash"></i></button>
+                                    </div>
+                                </td>`;
+                        } else if (app.currentTab === 'platforms') {
+                            const catName = data.category === 'youtube' ? 'يوتيوب' : (data.category === 'official' ? 'رسمية' : 'أفضل منصات');
+                            rowHTML += `
+                                <td class="p-4 font-bold text-[#1A3C34] truncate max-w-[200px] flex items-center gap-2">
+                                    ${data.fileUrl ? `<img src="${data.fileUrl}" class="w-6 h-6 rounded-full object-cover">` : `<i class="fas fa-link text-gray-300"></i>`}
+                                    ${data.title}
+                                </td>
+                                <td class="p-4 text-xs font-bold text-blue-500">${catName}</td>
+                                <td class="p-4 text-xs font-bold text-gray-500">${data.subject}</td>
+                                <td class="p-4 text-center text-xs font-bold text-gray-400">${dateStr}</td>
+                                <td class="p-4 text-center">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <a href="${data.link}" target="_blank" class="w-8 h-8 rounded bg-blue-50 text-blue-500 flex items-center justify-center hover:bg-blue-500 hover:text-white transition"><i class="fas fa-external-link-alt"></i></a>
+                                        <button onclick="app.deleteItem('${docSnap.id}', '${data.storagePath || ''}')" class="w-8 h-8 rounded bg-red-50 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition"><i class="fas fa-trash"></i></button>
+                                    </div>
+                                </td>`;
+                        } else if (app.currentTab === 'tools') {
+                             const catName = data.category === 'schedules' ? 'خطط وجداول' : (data.category === 'motivation' ? 'تحفيز' : 'تنظيم وقت');
+                             rowHTML += `
+                                <td class="p-4 font-bold text-[#1A3C34] truncate max-w-[200px]"><i class="fas ${data.icon} text-gray-400 ml-2"></i> ${data.title}</td>
+                                <td class="p-4 text-xs font-bold bg-yellow-50 text-yellow-600 rounded-lg inline-block mt-2 ml-2 px-2 py-1">${catName}</td>
+                                <td class="p-4 text-center text-xs font-bold text-gray-400">${dateStr}</td>
+                                <td class="p-4 text-center">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <button onclick="app.deleteItem('${docSnap.id}', '')" class="w-8 h-8 rounded bg-red-50 text-red-500 flex items-center justify-center hover:bg-red-500 hover:text-white transition"><i class="fas fa-trash"></i></button>
+                                    </div>
+                                </td>`;
+                        }
+
+                        rowHTML += `</tr>`;
+                        tbody.innerHTML += rowHTML;
+                    });
+                });
+            },
+
+            handleUpload: async (e, tabType) => {
+                e.preventDefault();
+                const progCont = document.getElementById('progressCont');
+                const progBar = document.getElementById('progressBar');
+                const submitBtns = document.querySelectorAll('button[type="submit"]');
+                
+                submitBtns.forEach(b => b.disabled = true);
+                
+                try {
+                    let docData = { createdAt: serverTimestamp() };
+                    
+                    if (tabType === 'materials') {
+                        const file = document.getElementById('mFile').files[0];
+                        if(!file) throw new Error("اختر ملف!");
+                        progCont.classList.remove('hidden');
+                        
+                        const storagePath = `artifacts/${appIdString}/public/materials/${Date.now()}_${file.name}`;
+                        const fileUrl = await app.uploadFileToStorage(file, storagePath, progBar);
+                        
+                        docData = { ...docData, 
+                            title: document.getElementById('mTitle').value,
+                            subject: document.getElementById('mSubject').value,
+                            type: document.getElementById('mType').value,
+                            fileType: file.type.includes('image') ? 'image' : 'pdf',
+                            storagePath, fileUrl
+                        };
+                        document.getElementById('mFileNameDisplay').innerText = "اختر الملف";
+                        
+                    } else if (tabType === 'platforms') {
+                        const file = document.getElementById('pFile').files[0];
+                        let fileUrl = "", storagePath = "";
+                        
+                        if(file) {
+                            progCont.classList.remove('hidden');
+                            storagePath = `artifacts/${appIdString}/public/platforms/${Date.now()}_${file.name}`;
+                            fileUrl = await app.uploadFileToStorage(file, storagePath, progBar);
+                        }
+
+                        docData = { ...docData,
+                            title: document.getElementById('pTitle').value,
+                            category: document.getElementById('pCategory').value,
+                            subject: document.getElementById('pSubject').value,
+                            description: document.getElementById('pDesc').value,
+                            link: document.getElementById('pLink').value,
+                            storagePath, fileUrl
+                        };
+                        document.getElementById('pFileNameDisplay').innerText = "اختر صورة المنصة";
+
+                    } else if (tabType === 'tools') {
+                        // لا يوجد ملفات رفع للادوات مجرد نصوص
+                        docData = { ...docData,
+                            title: document.getElementById('tTitle').value,
+                            category: document.getElementById('tCategory').value,
+                            description: document.getElementById('tDesc').value,
+                            icon: document.getElementById('tIcon').value || 'fa-info-circle'
+                        };
+                    }
+
+                    // حفظ المستند في مجموعة الـ (materials أو platforms أو tools)
+                    await addDoc(collection(db, 'artifacts', appIdString, 'public', 'data', tabType), docData);
+                    showToast("تم إضافة المحتوى بنجاح!");
+                    document.getElementById(`form-${tabType}`).reset();
+
+                } catch (error) {
+                    showToast(error.message || "حدث خطأ أثناء الرفع", "error");
+                } finally {
+                    submitBtns.forEach(b => b.disabled = false);
+                    progCont.classList.add('hidden');
+                    progBar.style.width = '0%';
+                }
+            },
+
+            uploadFileToStorage: (file, path, progBar) => {
+                return new Promise((resolve, reject) => {
+                    const uploadTask = uploadBytesResumable(ref(storage, path), file);
+                    uploadTask.on('state_changed', 
+                        (snap) => {
+                            const progress = (snap.bytesTransferred / snap.totalBytes) * 100;
+                            progBar.style.width = progress + '%';
+                            document.getElementById('percentText').innerText = Math.round(progress) + '%';
+                        }, 
+                        (err) => reject(err), 
+                        async () => {
+                            const url = await getDownloadURL(uploadTask.snapshot.ref);
+                            resolve(url);
+                        }
+                    );
+                });
+            },
+
+            deleteItem: async (id, storagePath) => {
+                if(!confirm("هل أنت متأكد من حذف هذا العنصر نهائياً؟")) return;
+                try {
+                    await deleteDoc(doc(db, 'artifacts', appIdString, 'public', 'data', app.currentTab, id));
+                    if(storagePath && storagePath.trim() !== "") {
+                        await deleteObject(ref(storage, storagePath)).catch(()=>console.warn("الصورة غير موجودة بالمخزن"));
+                    }
+                    showToast("تم الحذف بنجاح");
+                } catch (err) {
+                    showToast("حدث خطأ أثناء الحذف", "error");
+                }
+            }
+        };
+
+    </script>
+</body>
+</html>
+
+
+

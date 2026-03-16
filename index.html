@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة الثانوية| inneroom Space</title>
+  
+  
+ <!-- Favicon Light & Dark -->
+  <link rel="icon" type="image/png" href="3th.png" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" href="3thh.png" media="(prefers-color-scheme: light)">
+  
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        :root {
+            --bg-body: #F3F5F4;          
+            --text-main: #111816;        
+            --green-brand: #1A3C34;      
+            --green-bg-rich: #142E28;    
+            --green-light: #2C5F52;
+            --yellow-accent: #FFB800;
+            --radius-xl: 32px;
+            --shadow-card: 0 10px 40px rgba(0,0,0,0.05);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        body { 
+            font-family: 'Cairo', sans-serif; 
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            scroll-behavior: smooth;
+        }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.6s ease-out forwards; }
+        
+        .card-hover { transition: var(--transition); border: 1px solid transparent; }
+        .card-hover:hover { transform: translateY(-8px); box-shadow: var(--shadow-card); border-color: var(--green-brand); }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(26, 60, 52, 0.1);
+        }
+
+        .gradient-hero {
+            background: linear-gradient(135deg, var(--green-brand) 0%, var(--green-light) 100%);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+        }
+
+        .status-banner {
+            background: white;
+            border-right: 6px solid #4ADE80;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        }
+
+        .tab-btn {
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        .tab-btn.active {
+            background-color: var(--green-brand);
+            color: white;
+            box-shadow: 0 4px 12px rgba(26, 60, 52, 0.2);
+        }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: var(--green-brand); border-radius: 10px; }
+
+        .platform-image-wrapper {
+            position: relative;
+            width: 100%;
+            padding-top: 100%; 
+            background-color: #fff;
+            overflow: hidden;
+        }
+        .platform-image-wrapper img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain; 
+            padding: 1.5rem; 
+            transition: transform 0.5s ease;
+        }
+        .card-hover:hover .platform-image-wrapper img {
+            transform: scale(1.05);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 24px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            transform: scale(0.9);
+            transition: transform 0.2s ease;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-right">
+
+    <!-- Modal for Coming Soon -->
+    <div id="comingSoonModal" class="modal-overlay" onclick="app.closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="w-16 h-16 bg-yellow-50 text-yellow-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-hourglass-start text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-[#1A3C34] mb-2">قريبا جدا</h3>
+            <p class="text-gray-600 mb-6 font-semibold">هذا القسم قيد التجهيز حالياً لتقديم أفضل محتوى ممكن ترقبونا.</p>
+            <button onclick="app.closeModal()" class="w-full bg-[#1A3C34] text-white py-3 rounded-xl font-bold">حسناً</button>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="glass-nav fixed w-full z-50 top-0">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3 cursor-pointer group" onclick="app.navigate('home')">
+                <div class="w-10 h-10 bg-[#1A3C34] rounded-xl flex items-center justify-center text-white shadow-lg transition transform group-hover:scale-105">
+                    <i class="fas fa-graduation-cap text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-[#111816] leading-tight">منصة الثانوية</h1>
+                    <p class="text-xs text-[#1A3C34] font-bold opacity-80">inneroom Space</p>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="mainContainer" class="flex-grow pt-24 pb-6">
+        <div id="initialLoader" class="flex flex-col items-center justify-center h-64 mt-20">
+            <div class="w-12 h-12 border-4 border-[#E6EFEC] border-t-[#1A3C34] rounded-full animate-spin mb-4"></div>
+            <p class="text-[#1A3C34] font-bold animate-pulse">جاري تحميل المنصة</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer style="background-color: var(--green-bg-rich); color: #fff;" class="py-12 mt-auto">
+        <div class="container mx-auto px-6 text-center">
+            <div class="flex justify-center items-center gap-2 mb-4">
+                <i class="fas fa-book-reader text-white opacity-70"></i>
+                <span class="font-bold text-lg">منصة الثانوية</span>
+            </div>
+            <p class="text-sm opacity-60 mb-4 max-w-lg mx-auto leading-relaxed">بوابتك الرقمية للحصول على أفضل المذكرات والامتحانات الموثقة لطلاب الثانوية العامة ٢٠٢٦.</p>
+            <div class="mb-6">
+                <p class="text-sm font-bold tracking-wide">
+                    Developed by <a href="http://al-zain.site" target="_blank" class="text-[#4ADE80] hover:underline decoration-white underline-offset-4 transition-all">Al-Zain</a>
+                </p>
+            </div>
+            <div class="text-[10px] opacity-30 font-semibold tracking-widest uppercase">&copy; 2026 جميع الحقوق محفوظة لـ Mohamed Khald</div>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, query, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBhm64TexGXq5vTTKIAFI76G55pufebyMY",
+            authDomain: "inneroom.firebaseapp.com",
+            projectId: "inneroom",
+            storageBucket: "inneroom.firebasestorage.app",
+            messagingSenderId: "326108755915",
+            appId: "1:326108755915:web:5d42c213643b36fc18284e"
+        };
+        
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const state = {
+            user: null,
+            currentView: 'home',
+            currentTrack: null,
+            currentSubjectTab: 'notes',
+            searchQuery: '',
+            materials: [],
+            subjects: {
+                'arabic': { name: 'اللغة العربية', category: 'added', icon: 'fa-book-quran', tracks: ['all'] },
+                'english': { name: 'اللغة الإنجليزية', category: 'added', icon: 'fa-a', tracks: ['all'] },
+                'biology': { name: 'الأحياء', category: 'added', icon: 'fa-dna', tracks: ['science_bio'] },
+                'geology': { name: 'الجيولوجيا', category: 'added', icon: 'fa-mountain', tracks: ['science_bio'] },
+                'pure_math': { name: 'الرياضيات البحتة', category: 'added', icon: 'fa-square-root-variable', tracks: ['science_math'] },
+                'app_math': { name: 'الرياضيات التطبيقية', category: 'added', icon: 'fa-shapes', tracks: ['science_math'] },
+                'physics': { name: 'الفيزياء', category: 'added', icon: 'fa-atom', tracks: ['science_bio', 'science_math'] },
+                'chemistry': { name: 'الكيمياء', category: 'added', icon: 'fa-flask', tracks: ['science_bio', 'science_math'] },
+                'history': { name: 'التاريخ', category: 'added', icon: 'fa-landmark', tracks: ['lit'] },
+                'geography': { name: 'الجغرافيا', category: 'added', icon: 'fa-map-location-dot', tracks: ['lit'] },
+                'phil_logic': { name: 'الفلسفة والمنطق', category: 'added', icon: 'fa-brain', tracks: ['lit'] },
+                'psych_soc': { name: 'علم النفس والاجتماع', category: 'added', icon: 'fa-people-group', tracks: ['lit'] },
+                'religion': { name: 'التربية الدينية', category: 'not_added', icon: 'fa-mosque', tracks: ['all'] },
+                'national': { name: 'التربية الوطنية', category: 'not_added', icon: 'fa-flag', tracks: ['all'] },
+                'stat': { name: 'الإحصاء', category: 'not_added', icon: 'fa-chart-pie', tracks: ['all'] }, 
+                'econ': { name: 'الاقتصاد', category: 'not_added', icon: 'fa-coins', tracks: ['all'] },
+                'french': { name: 'الفرنسية', category: 'languages', icon: 'fa-tower-observation', tracks: ['all'] },
+                'german': { name: 'الألمانية', category: 'languages', icon: 'fa-g', tracks: ['all'] }
+            },
+            categories: {
+                'added': { title: 'المواد الأساسية (تضاف للمجموع)', icon: 'fa-scale-balanced' },
+                'not_added': { title: 'مواد لا تضاف للمجموع', icon: 'fa-book-open' },
+                'languages': { title: 'اللغة الثانية', icon: 'fa-earth-americas' }
+            }
+        };
+
+        const halalBannerHTML = `
+            <div class="status-banner p-6 rounded-[28px] flex flex-col md:flex-row items-center gap-6 border border-green-100 bg-white mb-10 animate-fade-in shadow-sm">
+                <div class="w-14 h-14 bg-[#E6EFEC] rounded-2xl flex items-center justify-center text-[#1A3C34] text-2xl flex-shrink-0">
+                    <i class="fas fa-handshake-angle"></i>
+                </div>
+                <div class="text-right">
+                    <h4 class="font-bold text-[#1A3C34] text-lg mb-1">نحرص على أن يكون "طريقكم حلالاً"..</h4>
+                    <p class="text-gray-600 text-sm leading-relaxed font-semibold">
+                        نحن حالياً في مرحلة <span class="text-[#1A3C34] font-extrabold underline decoration-[#4ADE80]">التواصل مع المعلمين ومُلّاك النسخ</span>، لنستأذنهم في عرض محتواهم تقديراً لمجهودهم وتجنباً لأي ذنب علمي. هدفنا أن نضع بين أيديكم محتوىً مباركاً فيه.
+                    </p>
+                </div>
+            </div>
+        `;
+
+        window.app = {
+            init: async () => {
+                app.render();
+                try {
+                    const fbApp = initializeApp(firebaseConfig);
+                    const auth = getAuth(fbApp);
+                    const db = getFirestore(fbApp);
+
+                    onAuthStateChanged(auth, (user) => {
+                        state.user = user;
+                        if (user) {
+                            const q = collection(db, 'artifacts', appId, 'public', 'data', 'materials');
+                            onSnapshot(q, (snap) => {
+                                state.materials = snap.docs.map(d => ({id: d.id, ...d.data()}));
+                                app.render();
+                            });
+                        }
+                    });
+                    await signInAnonymously(auth);
+                } catch (e) { console.error(e); }
+            },
+
+            openModal: () => {
+                document.getElementById('comingSoonModal').classList.add('active');
+            },
+
+            closeModal: () => {
+                document.getElementById('comingSoonModal').classList.remove('active');
+            },
+
+            navigate: (view, data = null) => {
+                state.currentView = view;
+                state.viewData = data;
+                if(view === 'subject') state.currentSubjectTab = 'notes';
+                app.render();
+                window.scrollTo(0, 0);
+            },
+
+            setTrack: (track) => {
+                state.currentTrack = state.currentTrack === track ? null : track;
+                app.render();
+                if (state.currentTrack) {
+                    setTimeout(() => document.getElementById('subjectsArea')?.scrollIntoView({behavior: 'smooth'}), 100);
+                }
+            },
+
+            setSubjectTab: (tab) => {
+                state.currentSubjectTab = tab;
+                app.render();
+            },
+
+            handleSearch: (e) => {
+                state.searchQuery = e.target.value.toLowerCase().trim();
+                app.updateSearchResults();
+            },
+
+            updateSearchResults: () => {
+                const resultsArea = document.getElementById('dynamicSearchResults');
+                if (!resultsArea) return;
+
+                if (state.searchQuery.length > 1) {
+                    const searchResultsFiles = state.materials.filter(m => 
+                        m.title.toLowerCase().includes(state.searchQuery)
+                    );
+
+                    resultsArea.innerHTML = `
+                        <div class="container mx-auto px-4 max-w-7xl mb-12 animate-fade-in">
+                            <div class="flex items-center gap-3 mb-6">
+                                <div class="w-2 h-8 bg-[#4ADE80] rounded-full"></div>
+                                <h3 class="text-2xl font-bold text-[#1A3C34]">نتائج البحث عن: "${state.searchQuery}"</h3>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                ${searchResultsFiles.length > 0 ? searchResultsFiles.map(m => `
+                                    <div onclick="app.navigate('viewer', ${JSON.stringify(m).replace(/"/g, '&quot;')})" class="bg-white p-4 rounded-2xl shadow-sm border border-green-100 flex items-center gap-4 cursor-pointer hover:bg-green-50 transition text-right text-xs">
+                                        <div class="w-8 h-8 bg-red-50 text-red-500 rounded-lg flex items-center justify-center flex-shrink-0"><i class="fas fa-file-pdf"></i></div>
+                                        <div class="text-right overflow-hidden">
+                                            <h4 class="font-bold truncate">${m.title}</h4>
+                                        </div>
+                                    </div>
+                                `).join('') : `<p class="text-center text-gray-400 py-4 font-bold col-span-full">لا توجد مصادر لحد الان.</p>`}
+                            </div>
+                        </div>`;
+                } else {
+                    resultsArea.innerHTML = '';
+                }
+                app.renderSubjectsOnly();
+            },
+
+            renderSubjectsOnly: () => {
+                const subjectsArea = document.getElementById('subjectsArea');
+                if (!subjectsArea) return;
+
+                if (state.currentTrack || state.searchQuery.length > 1) {
+                    let html = '<div class="animate-fade-in">';
+                    Object.entries(state.categories).forEach(([catKey, cat]) => {
+                        const filtered = Object.entries(state.subjects).filter(([id, s]) => {
+                            let actualCategory = s.category;
+                            if (id === 'stat') actualCategory = (state.currentTrack === 'lit') ? 'added' : 'not_added';
+                            const matchSearch = s.name.toLowerCase().includes(state.searchQuery);
+                            const matchTrack = state.currentTrack === 'all' || s.tracks.includes('all') || s.tracks.includes(state.currentTrack);
+                            return (state.searchQuery.length > 1) ? (actualCategory === catKey && matchSearch) : (actualCategory === catKey && matchTrack);
+                        });
+
+                        if (filtered.length > 0) {
+                            html += `
+                                <div class="mb-12">
+                                    <h3 class="text-xl font-bold text-[#1A3C34] mb-6 border-r-4 border-[#1A3C34] pr-4">${cat.title}</h3>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                                        ${filtered.map(([id, sub]) => `
+                                            <div onclick="app.navigate('subject', {id: '${id}'})" class="bg-white p-6 rounded-3xl shadow-sm card-hover cursor-pointer group text-right">
+                                                <div class="w-12 h-12 rounded-2xl bg-green-50 flex items-center justify-center text-xl text-[#1A3C34] mb-4"><i class="fas ${sub.icon}"></i></div>
+                                                <h4 class="font-bold text-lg group-hover:text-[#1A3C34]">${sub.name}</h4>
+                                                <p class="text-xs text-gray-400 mt-2">تصفح المحتوى الدراسي</p>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>`;
+                        }
+                    });
+                    html += '</div>';
+                    subjectsArea.innerHTML = html;
+                }
+            },
+
+            render: () => {
+                const container = document.getElementById('mainContainer');
+                if (state.currentView === 'home') {
+                    container.innerHTML = app.views.home();
+                    app.updateSearchResults();
+                } else if (state.currentView === 'subject') {
+                    container.innerHTML = app.views.subject(state.viewData.id);
+                } else if (state.currentView === 'viewer') {
+                    container.innerHTML = app.views.viewer(state.viewData);
+                }
+            },
+
+            views: {
+                home: () => {
+                    const trackCard = (id, icon, title, subtitle) => {
+                        const isActive = state.currentTrack === id;
+                        return `
+                            <div onclick="app.setTrack('${id}')" 
+                                 class="cursor-pointer group relative overflow-hidden rounded-2xl p-6 transition-all duration-300 border flex items-center gap-6
+                                 ${isActive ? 'bg-[#1A3C34] text-white border-[#1A3C34] shadow-xl' : 'bg-white text-[#111816] border-[#eee] hover:border-[#1A3C34] shadow-sm'}">
+                                <div class="w-14 h-14 rounded-full flex items-center justify-center text-2xl ${isActive ? 'bg-white/20' : 'bg-[#E6EFEC] text-[#1A3C34]'}"><i class="fas ${icon}"></i></div>
+                                <div class="flex-grow text-right">
+                                    <h4 class="font-bold text-xl">${title}</h4>
+                                    <p class="text-xs opacity-70">${subtitle}</p>
+                                </div>
+                                <i class="fas fa-chevron-left ${isActive ? 'rotate-90' : ''} transition-transform"></i>
+                            </div>`;
+                    };
+
+                    return `
+                    <div class="gradient-hero rounded-3xl mx-4 mb-10 p-10 md:p-14 text-white relative shadow-2xl text-center animate-fade-in">
+                        <h2 class="text-4xl md:text-5xl font-extrabold mb-6 uppercase tracking-tight">مستقبلك يبدأ <span class="text-[#4ADE80]">من هنا</span></h2>
+                        <div class="max-w-xl mx-auto relative">
+                            <input type="text" oninput="app.handleSearch(event)" value="${state.searchQuery}" placeholder="ابحث عن مادة، مذكرة، أو ملف..." class="w-full bg-white text-gray-800 rounded-full py-4 px-12 focus:outline-none shadow-lg text-right" dir="rtl">
+                            <i class="fas fa-search absolute right-5 top-1/2 -translate-y-1/2 text-[#1A3C34]"></i>
+                        </div>
+                    </div>
+
+                    <div class="container mx-auto px-4 max-w-7xl">
+                        ${halalBannerHTML}
+                    </div>
+
+                    <div id="dynamicSearchResults"></div>
+
+                    <!-- اختيار الشعبة -->
+                    <div class="container mx-auto px-4 max-w-3xl mb-16 animate-fade-in">
+                        <h3 class="text-2xl font-bold text-[#111816] mb-8 text-center border-b pb-4">اختر الشعبة الدراسية</h3>
+                        <div class="flex flex-col gap-4">
+                            ${trackCard('science_math', 'fa-square-root-variable', 'علمي رياضة', 'رياضيات - فيزياء - كيمياء')}
+                            ${trackCard('science_bio', 'fa-dna', 'علمي علوم', 'أحياء - جيولوجيا - فيزياء')}
+                            ${trackCard('lit', 'fa-book-open-reader', 'أدبي', 'تاريخ - جغرافيا - فلسفة - إحصاء')}
+                            ${trackCard('all', 'fa-layer-group', 'عرض جميع المواد', 'تصفح كافة المواد')}
+                        </div>
+                    </div>
+
+                    <!-- مساحة عرض المواد -->
+                    <div id="subjectsArea" class="container mx-auto px-4 max-w-7xl mb-16"></div>
+
+                    <!-- منصات رسمية -->
+                    <section class="container mx-auto px-6 mb-16 animate-fade-in">
+                        <div class="flex items-center gap-3 mb-8">
+                            <div class="w-2 h-8 bg-[#4ADE80] rounded-full"></div>
+                            <h2 class="text-2xl font-bold text-[#1A3C34]">المنصات الرسمية للدولة</h2>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <a href="https://www.ekb.eg/ar/home" target="_blank" class="bg-white p-6 rounded-3xl border border-[#eee] shadow-sm flex items-center gap-6 card-hover">
+                                <div class="w-16 h-16 bg-green-50 rounded-2xl flex items-center justify-center text-green-600 text-3xl flex-shrink-0"><i class="fas fa-book-atlas"></i></div>
+                                <div class="text-right">
+                                    <h4 class="font-bold text-lg">بنك المعرفة المصري</h4>
+                                    <p class="text-xs text-gray-400">أكبر مكتبة رقمية في العالم لطلاب مصر</p>
+                                </div>
+                            </a>
+                            <a href="https://madrasetnaplus.eg/sign-in" target="_blank" class="bg-white p-6 rounded-3xl border border-[#eee] shadow-sm flex items-center gap-6 card-hover">
+                                <div class="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-500 text-3xl flex-shrink-0"><i class="fas fa-tv"></i></div>
+                                <div class="text-right">
+                                    <h4 class="font-bold text-lg">منصة مدرستنا بلس</h4>
+                                    <p class="text-xs text-gray-400">شروحات ومراجعات وزارة التربية والتعليم</p>
+                                </div>
+                            </a>
+                        </div>
+                    </section>
+
+                    <!-- قسم ترشيحات اليوتيوب (محدث بناءً على طلبك الأخير) -->
+                    <section class="container mx-auto px-6 mb-16 animate-fade-in">
+                        <a href="youtube.html" class="block bg-[#FEF2F2] p-8 rounded-[40px] border border-red-100 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col md:flex-row items-center gap-6 text-right group">
+                            
+                            <!-- أيقونة اليوتيوب مع هالة حمراء -->
+                            <div class="relative w-20 h-20 bg-white rounded-3xl shadow-sm flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
+                                <div class="absolute inset-0 bg-red-500/20 rounded-3xl blur-md group-hover:bg-red-500/30 transition-all"></div>
+                                <i class="fab fa-youtube text-[#FF0000] text-4xl group-hover:animate-pulse relative z-10"></i>
+                            </div>
+                            
+                            <div class="flex-grow flex flex-col md:flex-row md:items-center justify-between w-full gap-4">
+                                <div>
+                                    <div class="flex items-center gap-3 mb-2">
+                                        <h2 class="text-xl font-bold text-[#991B1B]">ترشيحات قنوات اليوتيوب</h2>
+                                        
+                                        <!-- الوسام (Badge) المميز والأنيق -->
+                                        <div class="flex items-center gap-1.5 bg-white border border-red-100 shadow-sm px-3 py-1 rounded-full">
+                                            <span class="relative flex h-2 w-2">
+                                              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                                              <span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+                                            </span>
+                                            <span class="text-[10px] font-extrabold text-[#991B1B]">إضافة جديدة</span>
+                                        </div>
+
+                                    </div>
+                                    <p class="text-sm text-[#991B1B]/80 leading-relaxed font-semibold">
+                                        اكتشف قائمتنا لأفضل قنوات اليوتيوب التعليمية لنخبة من مدرسي مصر في جميع المواد لمساعدتك في الفهم.
+                                    </p>
+                                </div>
+                                <div class="flex-shrink-0 w-full md:w-auto mt-4 md:mt-0">
+                                    <div class="bg-[#EF4444] text-white px-8 py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center md:justify-start gap-2 group-hover:bg-[#DC2626] transition-colors shadow-md group-hover:shadow-red-500/30">
+                                        تصفح القنوات
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </section>
+
+                    <!-- أفضل المنصات التعليمية -->
+                    <section class="container mx-auto px-6 mb-16 animate-fade-in">
+                        <div class="text-center mb-10">
+                            <h2 class="text-2xl font-bold text-[#1A3C34] mb-2">أفضل المنصات التعليمية</h2>
+                            <p class="text-sm text-gray-500">نخبة من أفضل مدرسي مصر في مكان واحد</p>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
+                            <!-- بسطهالك -->
+                            <div class="bg-white rounded-[32px] overflow-hidden shadow-sm card-hover flex flex-col border border-gray-100">
+                                <div class="platform-image-wrapper bg-slate-50">
+                                    <img src="mo.jpg" onerror="this.src='https://placehold.co/1080x1080/f8fafc/1A3C34?text=Bassthalk'" alt="بسطتهالك">
+                                </div>
+                                <div class="p-8 flex-grow flex flex-col text-right">
+                                    <div class="flex items-center gap-2 mb-4">
+                                        <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">جميع المواد</span>
+                                    </div>
+                                    <h3 class="font-bold text-xl text-[#1A3C34] mb-3">منصة بسطتهالك</h3>
+                                    <p class="text-sm text-gray-500 mb-8 leading-relaxed">بقيادة مستر محمد صلاح ونخبة من المدرسين المتميزين لشرح المنهج بأسلوب مبسط وشيق.</p>
+                                    <a href="https://bassthalk.com/" target="_blank" class="mt-auto w-full bg-[#1A3C34] text-white py-4 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-[#142E28] transition shadow-lg shadow-green-900/10">
+                                        زيارة المنصة <i class="fas fa-external-link-alt text-[10px]"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- خالد صقر -->
+                            <div class="bg-white rounded-[32px] overflow-hidden shadow-sm card-hover flex flex-col border border-gray-100">
+                                <div class="platform-image-wrapper bg-red-50/30">
+                                    <img src="kh.jpg" onerror="this.src='https://placehold.co/1080x1080/fef2f2/1A3C34?text=Khaled+Sakr'" alt="خالد صقر">
+                                </div>
+                                <div class="p-8 flex-grow flex flex-col text-right">
+                                    <div class="flex items-center gap-2 mb-4">
+                                        <span class="text-[10px] font-bold text-red-600 bg-red-50 px-3 py-1 rounded-full">كيمياء</span>
+                                    </div>
+                                    <h3 class="font-bold text-xl text-[#1A3C34] mb-3">منصة الأسطورة</h3>
+                                    <p class="text-sm text-gray-500 mb-8 leading-relaxed">اسطورة الكيمياء مستر خالد صقر، شرح مبسط، تجارب عملية وتدريبات مكثفة لنظام التابلت.</p>
+                                    <a href="https://www.khaled-sakr.com/" target="_blank" class="mt-auto w-full bg-[#1A3C34] text-white py-4 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-[#142E28] transition shadow-lg shadow-green-900/10">
+                                        زيارة المنصة <i class="fas fa-external-link-alt text-[10px]"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- محمود مجدي -->
+                            <div class="bg-white rounded-[32px] overflow-hidden shadow-sm card-hover flex flex-col border border-gray-100">
+                                <div class="platform-image-wrapper bg-yellow-50/30">
+                                    <img src="ma.jpg" onerror="this.src='https://placehold.co/1080x1080/fefce8/1A3C34?text=Mahmoud+Magdy'" alt="محمود مجدي">
+                                </div>
+                                <div class="p-8 flex-grow flex flex-col text-right">
+                                    <div class="flex items-center gap-2 mb-4">
+                                        <span class="text-[10px] font-bold text-yellow-600 bg-yellow-50 px-3 py-1 rounded-full">فيزياء</span>
+                                    </div>
+                                    <h3 class="font-bold text-xl text-[#1A3C34] mb-3">منصة آينشتاين</h3>
+                                    <p class="text-sm text-gray-500 mb-8 leading-relaxed">فيزياء الثانوية العامة مع مستر محمود مجدي، نركز على الفهم العميق للفيزياء وحل الأفكار العليا.</p>
+                                    <a href="https://mahmoud-magdy.com/" target="_blank" class="mt-auto w-full bg-[#1A3C34] text-white py-4 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-[#142E28] transition shadow-lg shadow-green-900/10">
+                                        زيارة المنصة <i class="fas fa-external-link-alt text-[10px]"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- زر عرض المزيد من المنصات -->
+                        <div class="text-center animate-fade-in mt-6">
+                            <a href="more" class="inline-flex items-center justify-center gap-3 bg-white text-[#1A3C34] px-10 py-4 rounded-full font-bold text-sm border-2 border-[#1A3C34] hover:bg-[#1A3C34] hover:text-white transition-all duration-300 shadow-md group">
+                                <span>عرض المزيد من المنصات</span>
+                                <i class="fas fa-arrow-left group-hover:-translate-x-1 transition-transform"></i>
+                            </a>
+                        </div>
+                    </section>
+
+                    <!-- قسم جدد طاقتك واستعد للنجاح -->
+                    <section class="container mx-auto px-6 mb-16 animate-fade-in">
+                        <div class="text-center mb-10">
+                            <h2 class="text-2xl font-bold text-[#1A3C34] mb-2 italic">جدد طاقتك واستعد للنجاح</h2>
+                            <p class="text-sm text-gray-500 font-semibold">أدوات تساعدك على توازن حياتك الدراسية</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div onclick="app.openModal()" class="bg-white p-8 rounded-[32px] border border-green-100 shadow-sm card-hover cursor-pointer text-center group">
+                                <div class="w-14 h-14 bg-green-50 text-[#1A3C34] rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:bg-[#1A3C34] group-hover:text-white transition-colors">
+                                    <i class="fas fa-calendar-check text-xl"></i>
+                                </div>
+                                <h4 class="font-bold text-[#1A3C34]">الجداول والخطط</h4>
+                                <p class="text-xs text-gray-400 mt-2">خطط دراسية منظمة</p>
+                            </div>
+                            <div onclick="app.openModal()" class="bg-white p-8 rounded-[32px] border border-blue-100 shadow-sm card-hover cursor-pointer text-center group">
+                                <div class="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                                    <i class="fas fa-clock text-xl"></i>
+                                </div>
+                                <h4 class="font-bold text-[#1A3C34]">تنظيم الوقت والامتحانات</h4>
+                                <p class="text-xs text-gray-400 mt-2">استغل كل دقيقة بذكاء</p>
+                            </div>
+                            <div onclick="app.openModal()" class="bg-white p-8 rounded-[32px] border border-yellow-100 shadow-sm card-hover cursor-pointer text-center group">
+                                <div class="w-14 h-14 bg-yellow-50 text-yellow-600 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:bg-yellow-600 group-hover:text-white transition-colors">
+                                    <i class="fas fa-heart text-xl"></i>
+                                </div>
+                                <h4 class="font-bold text-[#1A3C34]">رسائل تحفيزية</h4>
+                                <p class="text-xs text-gray-400 mt-2">جرعة من الأمل والنشاط</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- قسم المساهمة وإضافة ملفات -->
+                    <section class="container mx-auto px-6 mb-16 animate-fade-in">
+                        <div class="bg-gradient-to-l from-[#1A3C34] to-[#2C5F52] p-10 rounded-[40px] shadow-2xl text-white text-center">
+                            <div class="w-20 h-20 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <i class="fas fa-file-circle-plus text-3xl text-[#4ADE80]"></i>
+                            </div>
+                            <h2 class="text-2xl md:text-3xl font-bold mb-4">هل تملك ملخصات أو ملفات مفيدة ؟</h2>
+                            <p class="text-sm md:text-base opacity-80 mb-8 max-w-2xl mx-auto leading-relaxed">
+                                نؤمن بأن العلم زكاته نشره إذا كنت ترغب في مساعدة زملائك ومشاركتنا بمحتوى تعليمي مفيد ، يسعدنا تواصلك معنا لإضافته.
+                            </p>
+                            <a href="Files" class="inline-flex items-center gap-3 bg-white text-[#1A3C34] px-10 py-4 rounded-2xl font-extrabold text-lg hover:bg-[#4ADE80] hover:scale-105 transition-all shadow-xl">
+                                <i class="fas fa-upload"></i>
+                                <span>ساهم معنا وأضف ملفك</span>
+                            </a>
+                            <p class="mt-6 text-xs opacity-50 italic">سيتم مراجعة كافة الملفات قبل نشرها لضمان الجودة والأمانة العلمية</p>
+                        </div>
+                    </section>
+                    
+                    <!-- ميثاق الأمانة العلمية -->
+                    <section class="container mx-auto px-6 mb-16 animate-fade-in">
+                        <div class="bg-white p-8 rounded-[40px] border border-[#eee] shadow-sm text-right">
+                            <div class="flex items-center gap-4 mb-4">
+                                <div class="w-10 h-10 bg-green-50 text-[#1A3C34] rounded-xl flex items-center justify-center"><i class="fas fa-shield-halved"></i></div>
+                                <h2 class="text-xl font-bold text-[#1A3C34]">ميثاق الأمانة العلمية وحقوق الملكية</h2>
+                            </div>
+                            <p class="text-sm text-gray-600 leading-relaxed font-semibold">
+                                <span class="text-[#1A3C34] font-bold">تنبيه هام:</span> كل مصدر سيتم توفيره على المنصة هو <span class="text-[#1A3C34] underline decoration-[#4ADE80]">بالاتفاق المباشر مع صاحبه</span> أو من المصادر المتاحة للنشر، وذلك حرصاً منا على حقوق الملكية وتجنباً لأي ذنب، لبارك الله لنا ولكم في هذا العمل.
+                            </p>
+                        </div>
+                    </section>`;
+                },
+
+                subject: (id) => {
+                    const sub = state.subjects[id];
+                    const typeMap = {
+                        'notes': ['مذكرة', 'ملخص', 'شرح'],
+                        'exams': ['امتحان', 'اختبار', 'تقييم'],
+                        'books': ['كتاب', 'مدرسة'],
+                        'guides': ['نموذج', 'استرشادي', 'وزارة']
+                    };
+
+                    const filteredItems = state.materials.filter(m => {
+                        const belongsToSubject = m.subject === id;
+                        const matchType = typeMap[state.currentSubjectTab].some(t => m.type?.includes(t) || m.title?.includes(t));
+                        return belongsToSubject && matchType;
+                    });
+
+                    return `
+                    <div class="container mx-auto px-6 max-w-5xl animate-fade-in pb-10">
+                        <div class="flex items-center justify-between mb-8">
+                            <div class="flex items-center gap-4">
+                                <div class="w-16 h-16 bg-[#1A3C34] text-white rounded-2xl flex items-center justify-center text-2xl shadow-lg"><i class="fas ${sub.icon}"></i></div>
+                                <div class="text-right"><h2 class="text-2xl font-bold">${sub.name}</h2><p class="text-xs text-gray-500">تصفح المذكرات والامتحانات</p></div>
+                            </div>
+                            <button onclick="app.navigate('home')" class="bg-white px-6 py-2 rounded-xl font-bold text-sm shadow-sm border border-[#eee] hover:bg-gray-50 transition">رجوع</button>
+                        </div>
+
+                        ${halalBannerHTML}
+
+                        <div class="flex overflow-x-auto gap-3 mb-10 pb-2 scrollbar-hide">
+                            <button onclick="app.setSubjectTab('notes')" class="tab-btn px-6 py-3 rounded-full font-bold text-sm border bg-white ${state.currentSubjectTab === 'notes' ? 'active' : 'text-gray-500'}">المذكرات</button>
+                            <button onclick="app.setSubjectTab('exams')" class="tab-btn px-6 py-3 rounded-full font-bold text-sm border bg-white ${state.currentSubjectTab === 'exams' ? 'active' : 'text-gray-500'}">الامتحانات</button>
+                            <button onclick="app.setSubjectTab('books')" class="tab-btn px-6 py-3 rounded-full font-bold text-sm border bg-white ${state.currentSubjectTab === 'books' ? 'active' : 'text-gray-500'}">الكتب الخارجية</button>
+                            <button onclick="app.setSubjectTab('guides')" class="tab-btn px-6 py-3 rounded-full font-bold text-sm border bg-white ${state.currentSubjectTab === 'guides' ? 'active' : 'text-gray-500'}">نماذج استرشادية</button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            ${filteredItems.length > 0 ? filteredItems.map(m => `
+                                <div class="bg-white p-6 rounded-3xl border border-[#eee] shadow-sm flex flex-col hover:border-[#1A3C34] transition text-right">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <div class="flex items-center gap-2">
+                                            <i class="fas ${m.fileType === 'pdf' ? 'fa-file-pdf text-red-500' : 'fa-image text-blue-500'}"></i>
+                                            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">${m.type || 'ملف'}</span>
+                                        </div>
+                                    </div>
+                                    <h3 class="font-bold text-lg mb-6 line-clamp-2 leading-snug">${m.title}</h3>
+                                    <button onclick="app.navigate('viewer', ${JSON.stringify(m).replace(/"/g, '&quot;')})" class="w-full bg-[#1A3C34] text-white py-3 rounded-xl font-bold text-sm shadow-md hover:bg-[#142E28] transition">فتح ومعاينة الملف</button>
+                                </div>
+                            `).join('') : `
+                                <div class="col-span-2 text-center py-20 bg-white rounded-3xl border-2 border-dashed border-gray-200">
+                                    <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-300"><i class="fas fa-folder-open text-3xl"></i></div>
+                                    <p class="text-gray-400 font-bold">لا توجد ملفات حالياً في هذا القسم</p>
+                                    <p class="text-xs text-gray-300 mt-2">سيتم إضافة المحتوى قريباً جداً</p>
+                                </div>
+                            `}
+                        </div>
+                    </div>`;
+                },
+
+                viewer: (m) => `
+                <div class="container mx-auto px-4 max-w-6xl animate-fade-in h-[85vh] flex flex-col pb-6">
+                    <div class="flex justify-between items-center mb-4 bg-white p-4 rounded-2xl shadow-sm border border-[#eee]">
+                        <h3 class="font-bold truncate max-w-md text-sm md:text-base text-right">${m.title}</h3>
+                        <button onclick="app.navigate('subject', {id: '${m.subject}'})" class="bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-lg font-bold text-xs transition">إغلاق</button>
+                    </div>
+                    <div class="flex-grow bg-white rounded-3xl overflow-hidden shadow-2xl relative border border-[#eee]">
+                        ${m.fileType === 'pdf' ? `<iframe src="${m.fileUrl}#toolbar=0" class="w-full h-full"></iframe>` : `<img src="${m.fileUrl}" class="w-full h-full object-contain p-4">`}
+                    </div>
+                </div>`
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+</body>
+</html>
+
+
+

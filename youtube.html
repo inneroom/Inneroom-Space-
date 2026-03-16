@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة الثانوية | ترشيحات اليوتيوب</title>
+  
+    <!-- Favicon Light & Dark -->
+    <link rel="icon" type="image/png" href="3th.png" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/png" href="3thh.png" media="(prefers-color-scheme: light)">
+  
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        :root {
+            --bg-body: #F3F5F4;          
+            --text-main: #111816;        
+            --green-brand: #1A3C34;      
+            --green-bg-rich: #142E28;    
+            --green-light: #2C5F52;
+            --yellow-accent: #FFB800;
+            --radius-xl: 32px;
+            --shadow-card: 0 10px 40px rgba(0,0,0,0.05);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        body { 
+            font-family: 'Cairo', sans-serif; 
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            scroll-behavior: smooth;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.6s ease-out forwards; }
+        
+        .card-hover { transition: var(--transition); border: 1px solid transparent; }
+        .card-hover:hover { transform: translateY(-8px); box-shadow: var(--shadow-card); border-color: var(--green-brand); }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(26, 60, 52, 0.1);
+        }
+
+        .gradient-hero {
+            background: linear-gradient(135deg, var(--green-brand) 0%, var(--green-light) 100%);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+        }
+
+        /* إخفاء شريط التمرير للفلاتر مع الحفاظ على القدرة على التمرير */
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: var(--green-brand); border-radius: 10px; }
+
+        .platform-image-wrapper {
+            position: relative;
+            width: 100%;
+            padding-top: 100%; 
+            background-color: #fff;
+            overflow: hidden;
+        }
+        .platform-image-wrapper img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain; 
+            padding: 1.5rem; 
+            transition: transform 0.5s ease;
+        }
+        .card-hover:hover .platform-image-wrapper img {
+            transform: scale(1.05);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 24px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            transform: scale(0.9);
+            transition: transform 0.2s ease;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+
+        /* ستايل الأزرار النشطة للفلتر */
+        .filter-btn { transition: all 0.3s ease; }
+    </style>
+</head>
+<body class="text-right">
+
+    <!-- Modal for Coming Soon -->
+    <div id="comingSoonModal" class="modal-overlay" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="w-16 h-16 bg-yellow-50 text-yellow-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-hourglass-start text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-[#1A3C34] mb-2">قريبًا جدا</h3>
+            <p class="text-gray-600 mb-6 font-semibold">هذا القسم قيد التجهيز حاليًا لتقديم أفضل محتوى ممكن ترقبونا.</p>
+            <button onclick="closeModal()" class="w-full bg-[#1A3C34] text-white py-3 rounded-xl font-bold">حسناً</button>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="glass-nav fixed w-full z-50 top-0">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <!-- العودة للرئيسية -->
+            <div class="flex items-center gap-3 cursor-pointer group" onclick="window.location.href='index'">
+                <div class="w-10 h-10 bg-[#1A3C34] rounded-xl flex items-center justify-center text-white shadow-lg transition transform group-hover:scale-105">
+                    <i class="fas fa-graduation-cap text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg md:text-xl font-bold text-[#111816] leading-tight">منصة الثانوية</h1>
+                    <p class="text-[10px] md:text-xs text-[#1A3C34] font-bold opacity-80">العودة للرئيسية</p>
+                </div>
+            </div>
+            
+            <button onclick="window.location.href='index'" class="bg-gray-100 hover:bg-gray-200 text-[#1A3C34] px-3 py-2 md:px-4 md:py-2 rounded-xl font-bold text-xs md:text-sm transition flex items-center gap-1 md:gap-2">
+                الرئيسية <i class="fas fa-arrow-left text-[10px] md:text-xs"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow pt-28 pb-10">
+        
+        <!-- Hero Section -->
+        <div class="gradient-hero mx-4 mb-8 p-10 md:p-14 text-white relative shadow-2xl text-center animate-fade-in max-w-7xl md:mx-auto">
+            <div class="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-6 backdrop-blur-sm border border-white/30">
+                <i class="fab fa-youtube text-4xl text-[#FF0000]"></i>
+            </div>
+            <h2 class="text-3xl md:text-5xl font-extrabold mb-4 uppercase tracking-tight">ترشيحات <span class="text-[#4ADE80]">اليوتيوب</span></h2>
+            <p class="text-sm md:text-base opacity-90 max-w-2xl mx-auto leading-relaxed">
+                وفرنا لك قائمة بأفضل قنوات اليوتيوب التعليمية المجانية لنخبة من مدرسي مصر، لتساعدك في الفهم والتدريب على النظام الحديث بأسلوب مبسط.
+            </p>
+        </div>
+
+        <!-- زر تفعيل وإظهار الفلاتر -->
+        <div class="container mx-auto px-6 mb-6 text-center animate-fade-in">
+            <button onclick="toggleFilters()" class="inline-flex items-center gap-3 bg-white text-[#1A3C34] px-8 py-3.5 rounded-full font-bold text-sm border-2 border-[#eee] shadow-sm hover:border-[#1A3C34] transition-all duration-300">
+                <i class="fas fa-sliders-h text-[#4ADE80]"></i>
+                <span>اختيار القنوات حسب المادة</span>
+                <i id="filterIcon" class="fas fa-chevron-down text-xs text-gray-400 transition-transform duration-300"></i>
+            </button>
+        </div>
+
+        <!-- فلاتر المواد (مخفية افتراضياً) -->
+        <div id="filterContainer" class="hidden sticky top-[72px] z-40 bg-[#F3F5F4]/95 backdrop-blur-md py-4 mb-8 shadow-sm border-y border-[#1A3C34]/10 transition-all">
+            <div class="container mx-auto px-6 animate-fade-in">
+                <div class="flex overflow-x-auto gap-3 pb-2 scrollbar-hide md:flex-wrap md:justify-center">
+                    <button onclick="filterChannels('all', this)" class="filter-btn active bg-[#1A3C34] text-white shadow-md px-6 py-2.5 rounded-full font-bold text-sm border border-[#1A3C34] whitespace-nowrap">الكل</button>
+                    <button onclick="filterChannels('arabic', this)" class="filter-btn bg-white text-gray-500 hover:bg-gray-50 px-6 py-2.5 rounded-full font-bold text-sm border border-gray-200 whitespace-nowrap">اللغة العربية</button>
+                    <button onclick="filterChannels('second_language', this)" class="filter-btn bg-white text-gray-500 hover:bg-gray-50 px-6 py-2.5 rounded-full font-bold text-sm border border-gray-200 whitespace-nowrap">اللغة الاجنبية الثانية</button>
+                    <button onclick="filterChannels('physics', this)" class="filter-btn bg-white text-gray-500 hover:bg-gray-50 px-6 py-2.5 rounded-full font-bold text-sm border border-gray-200 whitespace-nowrap">الفيزياء</button>
+                    <button onclick="filterChannels('chemistry', this)" class="filter-btn bg-white text-gray-500 hover:bg-gray-50 px-6 py-2.5 rounded-full font-bold text-sm border border-gray-200 whitespace-nowrap">الكيمياء</button>
+                    <button onclick="filterChannels('biology', this)" class="filter-btn bg-white text-gray-500 hover:bg-gray-50 px-6 py-2.5 rounded-full font-bold text-sm border border-gray-200 whitespace-nowrap">الأحياء</button>
+                    <button onclick="filterChannels('math', this)" class="filter-btn bg-white text-gray-500 hover:bg-gray-50 px-6 py-2.5 rounded-full font-bold text-sm border border-gray-200 whitespace-nowrap">الرياضيات</button>
+                    <button onclick="filterChannels('history', this)" class="filter-btn bg-white text-gray-500 hover:bg-gray-50 px-6 py-2.5 rounded-full font-bold text-sm border border-gray-200 whitespace-nowrap">التاريخ</button>
+                    <button onclick="filterChannels('statistics', this)" class="filter-btn bg-white text-gray-500 hover:bg-gray-50 px-6 py-2.5 rounded-full font-bold text-sm border border-gray-200 whitespace-nowrap">الاحصاء</button>
+                    <button onclick="filterChannels('religion', this)" class="filter-btn bg-white text-gray-500 hover:bg-gray-50 px-6 py-2.5 rounded-full font-bold text-sm border border-gray-200 whitespace-nowrap">التربية الدينية</button>
+                    <button onclick="filterChannels('national', this)" class="filter-btn bg-white text-gray-500 hover:bg-gray-50 px-6 py-2.5 rounded-full font-bold text-sm border border-gray-200 whitespace-nowrap">التربية الوطنية</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- YouTube Channels Grid -->
+        <section class="container mx-auto px-6 mb-16 animate-fade-in">
+            <div id="channelsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                
+                <!-- مستر محمد صلاح (بسطتهالك) -->
+                <div data-subject="arabic" class="channel-card bg-white rounded-[32px] overflow-hidden shadow-sm card-hover flex flex-col border border-gray-100">
+                    <div class="platform-image-wrapper bg-slate-50">
+                        <img src="mo.jpg" onerror="this.src='https://placehold.co/1080x1080/f8fafc/1A3C34?text=Mohamed+Salah'" alt="أستاذ محمد صلاح">
+                    </div>
+                    <div class="p-8 flex-grow flex flex-col text-right">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full"><i class="fas fa-book-quran ml-1"></i> اللغة العربية</span>
+                            <span class="text-[10px] font-bold text-gray-500"><i class="fas fa-star text-yellow-400"></i> موصى به</span>
+                        </div>
+                        <h3 class="font-bold text-xl text-[#1A3C34] mb-3">أ. محمد صلاح (بسطتهالك)</h3>
+                        <p class="text-sm text-gray-500 mb-8 leading-relaxed">من أفضل القنوات لشرح مادة اللغة العربية وفروعها المتعددة بأسلوب سلس وممتع، مع التركيز على نواتج التعلم والتدريب المستمر.</p>
+                        <a href="https://youtube.com/@mohamedsalah.bassthalk?si=Z-sf3S5PbetjEt3F" target="_blank" class="mt-auto w-full bg-[#FF0000] text-white py-4 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-[#CC0000] transition shadow-lg shadow-red-900/20">
+                            الذهاب للقناة <i class="fab fa-youtube text-lg"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- مستر خالد صقر -->
+                <div data-subject="chemistry" class="channel-card bg-white rounded-[32px] overflow-hidden shadow-sm card-hover flex flex-col border border-gray-100">
+                    <div class="platform-image-wrapper bg-red-50/30">
+                        <img src="kh.jpg" onerror="this.src='https://placehold.co/1080x1080/fef2f2/1A3C34?text=Khaled+Sakr'" alt="أستاذ خالد صقر">
+                    </div>
+                    <div class="p-8 flex-grow flex flex-col text-right">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-[10px] font-bold text-red-600 bg-red-50 px-3 py-1 rounded-full"><i class="fas fa-flask ml-1"></i> الكيمياء</span>
+                            <span class="text-[10px] font-bold text-gray-500"><i class="fas fa-star text-yellow-400"></i> موصى به</span>
+                        </div>
+                        <h3 class="font-bold text-xl text-[#1A3C34] mb-3">أ. خالد صقر</h3>
+                        <p class="text-sm text-gray-500 mb-8 leading-relaxed">الأسطورة في شرح الكيمياء، يقدم محتوى يربط المادة بالتجارب العملية مع حل شامل لكل الأفكار المتوقعة في الامتحانات.</p>
+                        <a href="https://youtube.com/@khaledsakr8181?si=vfYcYSf1TfElGGPm" target="_blank" class="mt-auto w-full bg-[#FF0000] text-white py-4 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-[#CC0000] transition shadow-lg shadow-red-900/20">
+                            الذهاب للقناة <i class="fab fa-youtube text-lg"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- مستر محمود مجدي -->
+                <div data-subject="physics" class="channel-card bg-white rounded-[32px] overflow-hidden shadow-sm card-hover flex flex-col border border-gray-100">
+                    <div class="platform-image-wrapper bg-yellow-50/30">
+                        <img src="ma.jpg" onerror="this.src='https://placehold.co/1080x1080/fefce8/1A3C34?text=Mahmoud+Magdy'" alt="أستاذ محمود مجدي">
+                    </div>
+                    <div class="p-8 flex-grow flex flex-col text-right">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-[10px] font-bold text-yellow-600 bg-yellow-50 px-3 py-1 rounded-full"><i class="fas fa-atom ml-1"></i> الفيزياء</span>
+                            <span class="text-[10px] font-bold text-gray-500"><i class="fas fa-star text-yellow-400"></i> موصى به</span>
+                        </div>
+                        <h3 class="font-bold text-xl text-[#1A3C34] mb-3">أ. محمود مجدي</h3>
+                        <p class="text-sm text-gray-500 mb-8 leading-relaxed">شرح وافي لمادة الفيزياء يعتمد على الفهم العميق للقوانين واستنتاجها، مع حل الأفكار العليا وتبسيط المسائل المعقدة.</p>
+                        <a href="https://youtube.com/@physicsmahmoudmagdy?si=30uPrX2N89GCXRMe" target="_blank" class="mt-auto w-full bg-[#FF0000] text-white py-4 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 hover:bg-[#CC0000] transition shadow-lg shadow-red-900/20">
+                            الذهاب للقناة <i class="fab fa-youtube text-lg"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- رسالة حالة عدم وجود قنوات للمادة المحددة -->
+            <div id="emptyState" class="hidden col-span-1 md:col-span-3 text-center py-20 bg-white rounded-[32px] border-2 border-dashed border-gray-200 mt-4">
+                <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-300">
+                    <i class="fas fa-video-slash text-3xl"></i>
+                </div>
+                <h3 class="font-bold text-[#1A3C34] text-xl mb-2">لا توجد قنوات مضافة حاليًا</h3>
+                <p class="text-sm text-gray-500 font-semibold">سيتم إضافة أفضل المدرسين والقنوات لهذه المادة قريبًا جداً ، تابعونا</p>
+            </div>
+            
+            <!-- زر إضافة المزيد العشوائي (يظهر فقط في حالة الكل) -->
+            <div id="addMoreBtn" class="text-center animate-fade-in mt-12">
+                <div class="inline-flex items-center gap-2 bg-white text-[#1A3C34] px-6 py-4 rounded-full text-sm font-bold border border-[#eee] shadow-sm cursor-pointer hover:bg-gray-50 transition" onclick="openModal()">
+                    <i class="fas fa-plus-circle text-[#FF0000]"></i>
+                    <span>سيتم إضافة المزيد من ترشيحات القنوات قريبًا</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer style="background-color: var(--green-bg-rich); color: #fff;" class="py-12 mt-auto">
+        <div class="container mx-auto px-6 text-center">
+            <div class="flex justify-center items-center gap-2 mb-4 cursor-pointer" onclick="window.location.href='index.html'">
+                <i class="fas fa-book-reader text-white opacity-70"></i>
+                <span class="font-bold text-lg">منصة الثانوية</span>
+            </div>
+            <p class="text-sm opacity-60 mb-4 max-w-lg mx-auto leading-relaxed">بوابتك الرقمية للحصول على أفضل المذكرات والامتحانات الموثقة لطلاب الثانوية العامة ٢٠٢٦.</p>
+            <div class="mb-6">
+                <p class="text-sm font-bold tracking-wide">
+                    Developed by <a href="http://al-zain.site" target="_blank" class="text-[#4ADE80] hover:underline decoration-white underline-offset-4 transition-all">Al-Zain</a>
+                </p>
+            </div>
+            <div class="text-[10px] opacity-30 font-semibold tracking-widest uppercase">&copy; 2026 جميع الحقوق محفوظة لـ Mohamed Khald</div>
+        </div>
+    </footer>
+
+    <script>
+        // دالة إظهار وإخفاء شريط الفلاتر
+        function toggleFilters() {
+            const filterContainer = document.getElementById('filterContainer');
+            const filterIcon = document.getElementById('filterIcon');
+            
+            if (filterContainer.classList.contains('hidden')) {
+                // إظهار الشريط
+                filterContainer.classList.remove('hidden');
+                filterIcon.classList.add('rotate-180');
+            } else {
+                // إخفاء الشريط
+                filterContainer.classList.add('hidden');
+                filterIcon.classList.remove('rotate-180');
+            }
+        }
+
+        // دالة فلترة القنوات
+        function filterChannels(subject, btnElement) {
+            // 1. إعادة ضبط لون كل الأزرار للحالة العادية
+            const allBtns = document.querySelectorAll('.filter-btn');
+            allBtns.forEach(btn => {
+                btn.classList.remove('active', 'bg-[#1A3C34]', 'text-white', 'shadow-md', 'border-[#1A3C34]');
+                btn.classList.add('bg-white', 'text-gray-500', 'border-gray-200', 'hover:bg-gray-50');
+            });
+
+            // 2. إعطاء الزر المضغوط اللون النشط (الأخضر الغامق)
+            btnElement.classList.remove('bg-white', 'text-gray-500', 'border-gray-200', 'hover:bg-gray-50');
+            btnElement.classList.add('active', 'bg-[#1A3C34]', 'text-white', 'shadow-md', 'border-[#1A3C34]');
+
+            // 3. فلترة الكروت بناءً على المادة
+            const cards = document.querySelectorAll('.channel-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                if (subject === 'all' || card.getAttribute('data-subject') === subject) {
+                    card.style.display = 'flex'; // إظهار الكارت
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none'; // إخفاء الكارت
+                }
+            });
+
+            // 4. إظهار أو إخفاء رسالة "لا توجد قنوات" وزر الإضافة
+            const emptyState = document.getElementById('emptyState');
+            const addMoreBtn = document.getElementById('addMoreBtn');
+
+            if (visibleCount === 0) {
+                emptyState.classList.remove('hidden'); // إظهار الرسالة
+                addMoreBtn.classList.add('hidden'); // إخفاء زر المزيد أسفل الصفحة
+            } else {
+                emptyState.classList.add('hidden'); // إخفاء الرسالة
+                addMoreBtn.classList.remove('hidden'); // إظهار زر المزيد
+            }
+        }
+
+        // دوال النافذة المنبثقة (Modal)
+        function openModal() {
+            document.getElementById('comingSoonModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('comingSoonModal').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
+
+
+
